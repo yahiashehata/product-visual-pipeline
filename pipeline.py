@@ -18,7 +18,6 @@ No network calls, no API keys, no model downloads.
 """
 import argparse
 import math
-from collections import deque
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -34,64 +33,8 @@ PALETTES = {
 }
 
 
-def _bg_mask(arr, tol=28):
-    """Flood fill from the border to find background pixels (True = background)."""
-    h, w, _ = arr.shape
-    bg = np.zeros((h, w), dtype=bool)
-    seed = np.array([arr[0, 0], arr[0, w - 1], arr[h - 1, 0], arr[h - 1, w - 1]], dtype=np.int16)
-    ref = seed.mean(axis=0)
-    visited = np.zeros((h, w), dtype=bool)
-    q = deque()
-    for x, y in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
-        q.append((x, y))
-    while q:
-        x, y = q.popleft()
-        if x < 0 or y < 0 or x >= w or y >= h or visited[y, x]:
-            continue
-        visited[y, x] = True
-        if np.abs(arr[y, x].astype(np.int16) - ref).mean() <= tol:
-            bg[y, x] = True
-            q.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
-    return bg
 
 
-def _largest_component(mask):
-    """Keep only the largest connected foreground region (removes stray specks)."""
-    h, w = mask.shape
-    seen = np.zeros((h, w), dtype=bool)
-    best = []
-    for y in range(h):
-        for x in range(w):
-            if mask[y, x] and not seen[y, x]:
-                comp = []
-                q = deque([(x, y)])
-                seen[y, x] = True
-                while q:
-                    cx, cy = q.popleft()
-                    comp.append((cx, cy))
-                    for nx, ny in ((cx+1,cy),(cx-1,cy),(cx,cy+1),(cx,cy-1)):
-                        if 0 <= nx < w and 0 <= ny < h and mask[ny, nx] and not seen[ny, nx]:
-                            seen[ny, nx] = True
-                            q.append((nx, ny))
-                if len(comp) > len(best):
-                    best = comp
-    out = np.zeros((h, w), dtype=bool)
-    for x, y in best:
-        out[y, x] = True
-    return out
-
-
-def _erode(mask, px=1):
-    out = mask.copy()
-    for _ in range(px):
-        out = out & np.roll(out, 1, axis=0) & np.roll(out, -1, axis=0) \
-                  & np.roll(out, 1, axis=1) & np.roll(out, -1, axis=1)
-    return out
-
-
-def cutout(img, tol=28, feather=2):
-    """Kept for compatibility: delegates to the soft matte in matte.py."""
-    return soft_cutout(img)
 
 
 def _background(size, palette, angle=115):
@@ -123,7 +66,7 @@ def compose(img, size=1080, palette="warm", margin=0.14, cutout_png=None):
     if cutout_png:
         product = Image.open(cutout_png).convert("RGBA")
     else:
-        product = cutout(img)
+        product = soft_cutout(img)
 
     bbox = product.split()[-1].getbbox()
     if bbox:
