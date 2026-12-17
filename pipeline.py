@@ -2,19 +2,17 @@
 """
 product-visual-pipeline
 -----------------------
-Turn a plain product photo (phone photo, white or messy background) into an
-ad-ready square visual: product cut out, placed on a clean studio background
-with a soft shadow and a subtle vignette, then exported at 1080x1080.
+Turn a plain product photo (phone photo, plain wall or white table) into an
+ad-ready square visual: product matted out, placed on a clean studio
+background with a soft shadow and a subtle vignette, exported at 1080x1080.
 
 Usage:
     python pipeline.py input.jpg output.jpg --bg warm --margin 0.14
 
-The background removal here is a lightweight, dependency-light heuristic
-(flood fill from the border + edge feathering). It is deliberately simple and
-works best on products shot against a plain, reasonably uniform background.
-For busy backgrounds, pass --cutout with a pre-made transparent PNG.
-
-No network calls, no API keys, no model downloads.
+The matte lives in matte.py: a border colour estimate, a soft alpha ramp,
+speck removal, edge decontamination and feathering. No neural model, no
+network calls, no API keys. For busy backgrounds pass --cutout with a mask
+made elsewhere.
 """
 import argparse
 import math
