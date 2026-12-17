@@ -6,7 +6,7 @@ Built for the everyday case a small shop actually has: a phone photo of a produc
 
 ![Before and after: a pair of black ankle boots on a plain background, then composited on a warm gradient with a soft shadow](examples/before_after.jpg)
 
-The example above is a brand's own product photo, restyled as a free sample for them. No client work and no personal data is in this repository.
+The example above is a synthetic object rendered for this README (`examples/source/bottle_phone_photo.jpg` is the input, `examples/bottle_studio.jpg` the output, and the strip is `examples/before_after.jpg`). No client images and no third-party photographs are in this repository.
 
 ## What it does
 
