@@ -4,7 +4,7 @@ Turn a plain product photo into an ad-ready square visual: cut the product out, 
 
 Built for the everyday case a small shop actually has: a phone photo of a product on a plain or near-plain background, and no designer on staff.
 
-![Before and after: a pair of black ankle boots on a plain background, then composited on a warm gradient with a soft shadow](examples/before_after.jpg)
+![Before and after: a plain phone photo of a dark bottle with a green label, then the same bottle composited on a warm gradient with a soft shadow](examples/before_after.jpg)
 
 The example above is a synthetic object rendered for this README (`examples/source/bottle_phone_photo.jpg` is the input, `examples/bottle_studio.jpg` the output, and the strip is `examples/before_after.jpg`). No client images and no third-party photographs are in this repository.
 
