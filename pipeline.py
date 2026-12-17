@@ -23,6 +23,8 @@ from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from matte import cutout as soft_cutout
+
 
 PALETTES = {
     "warm":   ((246, 240, 232), (214, 200, 186)),
@@ -88,17 +90,8 @@ def _erode(mask, px=1):
 
 
 def cutout(img, tol=28, feather=2):
-    """Return RGBA product layer with a feathered alpha channel."""
-    rgb = np.array(img.convert("RGB"))
-    bg = _bg_mask(rgb, tol=tol)
-    fg = _largest_component(~bg)
-    fg = _erode(fg, 1)
-    alpha = Image.fromarray((fg * 255).astype(np.uint8), mode="L")
-    if feather:
-        alpha = alpha.filter(ImageFilter.GaussianBlur(feather))
-    out = img.convert("RGBA")
-    out.putalpha(alpha)
-    return out
+    """Kept for compatibility: delegates to the soft matte in matte.py."""
+    return soft_cutout(img)
 
 
 def _background(size, palette, angle=115):

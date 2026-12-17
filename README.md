@@ -4,38 +4,38 @@ Turn a plain product photo into an ad-ready square visual: cut the product out, 
 
 Built for the everyday case a small shop actually has: a phone photo of a product on a plain or near-plain background, and no designer on staff.
 
-![Example: a pair of black ankle boots, cut out of the original phone photo and composited on a warm studio background](examples/boot_studio.jpg)
+![Before and after: a pair of black ankle boots on a plain background, then composited on a warm gradient with a soft shadow](examples/before_after.jpg)
+
+The example above is a brand's own product photo, restyled as a free sample for them. No client work and no personal data is in this repository.
 
 ## What it does
 
-1. Finds the background by flood-filling inward from the four corners.
-2. Keeps the largest connected foreground region and erodes it by a pixel, which removes stray specks and most of the bright fringe.
-3. Scales the product to the frame with a configurable margin.
-4. Draws a diagonal gradient background (four palettes), a soft shadow under the product, and a light vignette.
+1. Estimates the background colour from the frame border, then turns colour distance into a soft alpha ramp (`matte.py`).
+2. Drops specks by keeping only connected components of a reasonable size, closes pinholes inside the product, and feathers the matte.
+3. Decontaminates the edge: every semi-transparent edge pixel takes the colour of the nearest solid pixel, which is what removes the white halo a naive cutout leaves around a dark product.
+4. Scales the product into the frame with a configurable margin, draws a diagonal gradient background (four palettes), a soft shadow under the product, and a light vignette.
 5. Saves a 1080x1080 JPEG.
 
 ## Usage
 
 ```bash
-pip install pillow numpy
+pip install pillow numpy scipy
 python pipeline.py input.jpg output.jpg --bg warm --margin 0.14
 ```
-
-Options:
 
 | flag | default | meaning |
 | --- | --- | --- |
 | `--bg` | `warm` | background palette: `warm`, `cool`, `studio`, `sand` |
 | `--size` | `1080` | output is `size x size` |
 | `--margin` | `0.14` | empty space around the product, as a fraction of the frame |
-| `--tol` | `28` | colour tolerance for the background flood fill |
-| `--cutout` | none | a transparent PNG to use instead of the automatic cutout |
+| `--cutout` | none | a transparent PNG to use instead of the automatic matte |
 
 ## Honest limits
 
-- The automatic cutout is a heuristic, not a segmentation model. It works well on products shot against a plain wall, a sweep, or a white table. On a busy background, or where the product and the background are close in colour, it leaves fringes or eats parts of the product.
-- For a real client job, pass `--cutout` with a mask made in Photoshop or an AI cutout tool. The rest of the pipeline (scaling, background, shadow, vignette) is what saves the time.
-- The example above is a real phone photo of a pair of boots; the white patch under the soles is the original photo's floor, kept because it is enclosed by the product. That is the failure mode described above, left in on purpose rather than cropped out of the README.
+- The matte is a colour heuristic, not a segmentation model. It is clean on a plain wall, a sweep or a white table, and it struggles where the product and the background are close in colour, or where the product is white on white.
+- A cast shadow in the original photo can survive as a soft grey patch, because it is darker than the background. On a dark product that reads as a shadow and looks fine; on a light product it can look like dirt, and the fix is to mask it out in the source photo.
+- For a client job with a busy background, pass `--cutout` with a mask made in Photoshop or an AI cutout tool. The rest of the pipeline (scaling, background, shadow, vignette) is what saves the time.
+- No network calls, no API keys, no model downloads.
 
 ## License
 
